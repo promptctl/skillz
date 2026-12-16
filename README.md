@@ -21,6 +21,9 @@ Each skill is `skills/<name>/SKILL.md`; the plugin picks up new skill directorie
 | `clean-room` | Specify an existing application from the outside, precisely enough for an independent team to rebuild it without seeing it. |
 | `spec` | Write and maintain the PRD, FSD and technical spec for a feature being built, tied by a traceability matrix. |
 | `capability-backlog` | Break a request or founding document into a capability-first story map and tickets. |
+| `codebase-to-epic` | Trace real consumer workflows to decide which improvements deserve the next epic and order its tickets. |
+| `work-epic` | Deliver an epic in order, verify the consumer workflow, and review the combined changes for merge readiness. |
+| `worth-keeping` | Read a plan or session for insights and proposals worth remembering, if any. |
 | `delegate-some-shit` | Hand one work item to a worker subagent that drives it to an open PR, then validate the result. |
 | `find-reviews` | List the code reviews of recent work, PR by PR. |
 | `find-session` | Find past Claude Code sessions by topic and read context around a match. |

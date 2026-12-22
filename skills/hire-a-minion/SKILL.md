@@ -104,9 +104,7 @@ the backlog, and review the last result. Your responsibilities:
 - **Review its work yourself.** Read the diff and the PR, not the minion's
   self-report. Minions report success on work that misses the point. Validate
   against the requirements you were given, not against what the minion claims.
-- **Let it run its own PR-review loop, but coordinate.** A minion can take a
-  change through `/address-pr-reviews` itself. You still own *which* work it
-  pulls and the *order* things merge.
+- **Coordinate review.** Pass the current pass number and verdict to the minion. Fix concrete bugs in scope even if the fix adds code. On passes 1–2, weigh other improvements against their cost. From pass 3, bug fixes only. `NO MAJOR FINDINGS` or no accepted majors ends review of this work, even after edits or handoff. Otherwise re-review only substantial fixes to accepted majors that need independent verification. Keep one owner for review.
 - **Own the sequencing.** When two minions touch overlapping code, you decide
   merge order and tell the second to rebase. Cross-minion ordering has exactly
   one owner: you.

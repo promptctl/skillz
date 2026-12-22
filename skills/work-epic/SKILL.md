@@ -36,11 +36,15 @@ Take the first unfinished ticket in the epic's order. Respect real prerequisites
 
 ## Own the review decision
 
-Run the project's code and test reviews on the combined diff. Get an independent review against the original goal, using a fresh reviewer if the project provides none. Include existing review threads and feedback on the current revision. For each substantive finding, separate the demonstrated failure from the suggested remedy. Evaluate both against the same priorities used to choose the work.
+Check prior verdicts and existing feedback before starting any review. Use the project's independent review for a new change, or a fresh reviewer if the project provides none. Count passes on the same work across agents and commits.
+
+**You own the review decision.** Fix concrete bugs in the change, even when the fix adds code. Judge the diagnosis and remedy separately. On passes 1–2, accept other findings only for clear gains in design, simplicity or user experience worth the time, risk and upkeep. Reject unrelated work, speculation and polish. **Pass 3 onward is bug fixes only.**
+
+**Stop at `NO MAJOR FINDINGS` or when you accept no major findings.** Edits, pushes and handoffs never restart review of that work. Otherwise, request another pass only for a substantial fix to an accepted major that needs independent verification. Batch fixes, check affected behavior and move on.
 
 Read the resulting example without the implementation open. Would a new caller know which operation to use, what to pass, what comes back and what they own? A reduction in lines can hide the same old burden behind two confusing parameters. Make the common path obvious and keep specialized choices available where needed.
 
-For example, a reviewer may correctly identify that a stale selection changes the wrong record. Adding a check in every view still leaves future callers exposed. Fix the shared operation that resolves the selection and prove that the wrong record remains unchanged. If the proposed cure adds unrelated policy or complexity without an observable benefit, explain why you declined it. Revisit the design if a series of individually reasonable fixes is making the common path harder.
+If a stale selection changes the wrong record, fix the shared operation that resolves it and prove the wrong record stays unchanged. Decline a proposed guard in every view.
 
 Address in-scope defects before delivery. Recheck affected behavior and inspect the final diff after edits. When the requested outcome is blocked, investigate alternatives, finish independent verification and preserve a precise resume point. Leave unresolved work open. Avoid silently skipping a prerequisite, weakening an acceptance criterion or creating a follow-up to declare success.
 
@@ -48,7 +52,7 @@ Address in-scope defects before delivery. Recheck affected behavior and inspect 
 
 Run the parent's whole scenario with the completed changes. For a library, use a small independent consumer of the built package when practical. For a CLI, use the installed command or its shipped entry point. Check the actual result, important failure behavior and compatibility. Run applicable project checks. Distinguish passed, skipped, failed and unverified checks.
 
-Use one cohesive change or separate deliveries as the repository and dependency order warrant. For a shared pull request, keep each child awaiting delivery until the combined change lands. After fixes, get affected changes re-reviewed. Call a revision merge-ready only after verifying the target branch, mergeability, required checks, reviews and resolution of blocking feedback on that revision. If a review or check is unavailable, report the gap and keep merge readiness unverified. Confirm the merged result on the target branch, accounting for squash or rebase. If local delivery is the agreed endpoint, verify it locally. Never report a local branch as merged.
+Use one cohesive change or separate deliveries as the repository and dependency order warrant. For a shared pull request, keep each child awaiting delivery until the combined change lands. Verify the target branch, mergeability, required checks and resolution of accepted blocking feedback. Reuse the completed review. If a required check or initial review is unavailable, report the gap. Confirm the merged result on the target branch, accounting for squash or rebase. If local delivery is the agreed endpoint, verify it locally. Never report a local branch as merged.
 
 Update the existing tracker as work happens. With Lit, use `lit show <epic-id>`, `lit children <epic-id>` and `lit show <ticket-id>`. Use `lit start <ticket-id>` for unclaimed work. Record plans and move through applicable phases with `lit update` and `lit phase`. Check installed help for flags and required fields. Record a review verdict only for the plan version actually reviewed. Use `lit done <ticket-id> --reason "<evidence>"` after its delivery condition is met. Verify closure of each child and the parent, including any automatic parent closure. When configured and authorized, run `lit sync push` and check `lit sync status`. For other trackers or a Markdown epic, maintain equivalent status and evidence in the authorized destination.
 

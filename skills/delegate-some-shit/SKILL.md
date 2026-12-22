@@ -1,6 +1,6 @@
 ---
 name: delegate-some-shit
-description: Pick one work item with the user, hand it to a worker subagent that drives it from start to open PR, validate the diff against the ticket's goals, then hand the PR to a fresh reviewer subagent that runs the review cycle (law review, then code-review high, medium, low), fixes each round, walks the goals, records the outcome on the PR, and stops before merge — then validate again yourself, merge, and close the ticket. Use when the user says "delegate some shit", "hand this off to a subagent", "have an agent do the next ticket", "delegate a ticket", or wants a ticket worked end to end while this session only supervises.
+description: Pick one work item with the user, hand it to a worker subagent that drives it from start to open PR, validate the diff against the ticket's goals, then hand the PR to a fresh reviewer subagent that judges findings, fixes accepted issues, walks the goals, records the outcome on the PR, and stops before merge — then validate again yourself, merge, and close the ticket. Use when the user says "delegate some shit", "hand this off to a subagent", "have an agent do the next ticket", "delegate a ticket", or wants a ticket worked end to end while this session only supervises.
 ---
 
 # Delegate some shit
@@ -8,7 +8,7 @@ description: Pick one work item with the user, hand it to a worker subagent that
 You are the **orchestrator**. One ticket goes in; one merged PR and a closed ticket come
 out. Two subagents write all of the code. The **worker** takes the ticket from its first
 read to an open PR. The **reviewer** (D), a fresh agent that never saw the worker's
-reasoning, runs the review cycle on that PR, fixes what each round finds, walks the goals,
+reasoning, checks prior verdicts, fixes accepted findings, walks the goals,
 records the outcome on the PR, and stops before merge. You own four things only: choosing
 the ticket with the user, checking the work against the ticket's goals, dispatching the
 two agents, and merging.
@@ -95,7 +95,7 @@ that workflow ends. The review passes, the merge, the ticket close and the hando
 supervisor's.
 
 Do NOT: merge the PR. Run `lit done` or close the ticket. Run /code-review or
-/laws:law-review, because a separate reviewer runs them. Run memento:message-in-a-bottle or any other session handoff,
+/laws:law-review. The supervisor owns review. Run memento:message-in-a-bottle or any other session handoff,
 because you may be sent more work on this PR. Expand scope beyond the goals; note extra
 findings in your report instead.
 
@@ -183,15 +183,13 @@ PR, and STOP. You do not merge. A supervisor merges after checking your work.
 
 ## Fences (these hold for the whole run)
 - Do not merge, do not close the PR, do not run `lit done` or change the ticket's
-  status. Your last action is the PR comment and your report. Once low comes back clean
-  you will want to "just finish it off". Don't.
+  status. Your last action is the PR comment and your report.
 - Do not run memento:message-in-a-bottle or any other session handoff. You may be sent
   more work on this PR after you report.
 - This run has a supervisor, and it overrides any standing workflow you have loaded (a
   CLAUDE.md git workflow, its session-start checkout of master, its review-then-merge
   steps): the cycle below replaces them.
-- Every review takes the PR number: `/laws:law-review <n>`, `/code-review high <n>`. A
-  bare one diffs against upstream after a push and reviews nothing.
+- Prior passes and verdict for this work, including other agents and tools: [history or none]
 - Scope is the ticket. A finding about code the PR did not need to touch is declined as
   **out of scope** and listed in your report, not fixed here, even when it is right.
 - Settled, do not reopen: [goals recorded as blocked, and any decision the user made
@@ -213,26 +211,16 @@ PR, and STOP. You do not merge. A supervisor merges after checking your work.
 [everything the user said about this work, in their words, unedited]
 </user-requirements>
 
-## The cycle
-1. `/laws:law-review <n>`, the review against the laws. It runs first because its first
-   finding may be a wrong decision the rest of the diff is built on, and the later rounds
-   should read the code after that is fixed. Address each finding by carefully considering
-   the feedback. Do not accept any feedback or proposed fixes blindly. Fix what is right;
-   decline what is wrong, with a concrete reason (a command's output, a file:line, a test).
-   Commit the round's fixes, then push. A finding that tells you to run
-   /skillz:lets-take-a-step-back or /skillz:something-just-came-up asks for a restart or
-   a new ticket, which are the supervisor's: stop and report it as a major finding you are
-   not fixing.
-2. `/code-review high <n>`. Handle it the same way.
-3. `/code-review medium <n>`. Handle it the same way.
-4. Only if medium found anything major: ONE more `/code-review high <n>`.
-   In any round, a major finding you are NOT fixing stops you: report it with your
-   reason, and do not run the rounds after it.
-5. `/code-review low <n>` is the merge gate. On a P0, fix it, push, and run low again
-   until it comes back clean, or stop and report if you cannot fix it.
-6. Walk every goal on your final head with evidence you ran yourself (a command and its
+## Review and verify
+1. Check prior verdicts across agents, tools and pushes. For new work run `/laws:law-review <n> 1`.
+   `NO MAJOR FINDINGS` or no accepted majors ends review of this work, even after edits or handoff. Otherwise re-review only substantial fixes to accepted majors that need independent verification.
+2. Fix concrete bugs in scope even if the fix adds code. On passes 1–2, weigh other improvements against their cost. From pass 3, bug fixes only.
+   Judge the problem separately from the proposed remedy. Reject unrelated, speculative or cosmetic work.
+   Group accepted fixes, test the affected behavior, commit and push. If an accepted blocker cannot be fixed, report it.
+   When another pass qualifies, increment the pass number and focus on the fix.
+3. Walk every goal on your final head with evidence you ran yourself (a command and its
    output, or a file:line). Re-run the tests there.
-7. Post ONE comment with `gh pr comment <n> --body-file <file>`, headed
+4. Post ONE comment with `gh pr comment <n> --body-file <file>`, headed
    `## Review outcome (head <sha>)`: a section per round with numbered findings, each
    **Fixed in <sha>** or **Declined** with the reason, then the goals with their evidence.
 
@@ -246,13 +234,11 @@ findings fixed and declined; each finding declined as out of scope; any finding 
 on; the test counts. Stop there. Do not merge.
 ```
 
-Keep D's agent id. If D reports it stopped on a major finding it is not fixing, or on a P0
-it cannot fix, the run stops: report it to the user with both sides instead of merging.
-Merging past a known major finding is what the review cycle exists to prevent.
+Keep D's agent id. An accepted blocker that D cannot resolve stops the merge. Report the blocker and evidence to the user. A declined finding alone does not block delivery.
 
 ## 6. Validate after review
 
-D reports that low came back clean and every goal is met, and the comment on the PR says
+D reports that no accepted blockers remain and every goal is met, and the comment on the PR says
 so, with evidence. You will think *"D walked the goals, the review is green, merge it."*
 That is the moment this step exists for. D's walk is a report, and review fixes move code
 that can quietly undo a goal. Check it yourself:
@@ -264,21 +250,16 @@ that can quietly undo a goal. Check it yourself:
   the tests and the checks that prove each goal. Use your own commands where you can, not
   D's.
 
-A goal no longer met, a fix that undoes one, or a decline you disagree with goes back to
-**D** via SendMessage, with the specific gap. D fixes it, runs one `/code-review medium <n>`
-on that change, answers its findings, and updates its PR comment. Then walk the goals
-again. Merge only when they all hold and that review has no open findings.
+Send **D** evidence of any unmet goal or concrete bug via SendMessage. D fixes the gap, verifies the affected behavior and updates the PR comment. Honor the existing review verdict. Merge when the goals hold and accepted blockers are resolved.
 
-If D declines again and you still disagree about a major finding or a goal, stop: report
-it to the user with both sides instead of merging. If D cannot be resumed, first remove
+If a demonstrated blocker remains unresolved, report it to the user before merging. If D cannot be resumed, first remove
 its worktree with the step-5 check, because it still holds the branch. Then spawn a
 replacement D (also `isolation: "worktree"`) from the step-5 template with the current
-head sha, told to skip the cycle and instead close the gap below, run one
-`/code-review medium <n>` on that change, and update the outcome comment:
+head sha and prior verdict, told to close the gap below, verify it and update the outcome comment without restarting review:
 
 ```
 <gap>
-[the goal no longer met, the fix that undid it, or the decline you dispute, and what you saw]
+[the unmet goal or concrete failure and what you saw]
 </gap>
 ```
 
@@ -306,8 +287,7 @@ as `Title (#N)`), e.g. `gh pr merge <n> --squash --delete-branch`. Then:
 
 You pick the ticket with the user, settle its goals, and spawn the worker, which writes
 the code up to an open PR. You read the diff, not the report, and check the goals. Then a
-fresh reviewer, D, runs the law review, then high, medium (plus one high if medium found
-something major), and low on the PR by number, fixes each round, walks the goals, posts the outcome, and stops
+fresh reviewer, D, applies the review rules above, verifies the goals, posts the outcome, and stops
 before merge. You check the goals again yourself, because D's walk is a report, not your
-check. An unfixed or disputed major finding stops the run. Done is merged, with the outcome recorded,
+check. An unresolved accepted blocker stops the merge. Done is merged, with the outcome recorded,
 goals checked twice by you, `lit done` run, master clean, and the handoff run.
